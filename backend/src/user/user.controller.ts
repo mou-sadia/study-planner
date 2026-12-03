@@ -1,51 +1,76 @@
 
-import {Controller,Get,Post,Body,Param,Patch,Delete,ParseIntPipe,NotFoundException,} from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Body,
+  Param,
+  Patch,
+  Delete,
+  ParseIntPipe,
+  NotFoundException,
+  ForbiddenException,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import type { Request } from 'express';
 
 import { UserService } from './user.service';
-import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
+type AuthenticatedRequest = Request & {
+  user: { userId: number; email: string };
+};
+
+@UseGuards(JwtAuthGuard)
 @Controller('users')
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
-  @Post()
- create(@Body() data: CreateUserDto) {
-  return this.userService.create(data);
-}
-
   @Get()
-  findAll() {
-    return this.userService.findAll();
+  async findAll(@Req() request: AuthenticatedRequest) {
+    const user = await this.userService.findOne(request.user.userId);
+    if (!user) throw new NotFoundException('User not found');
+    return this.toPublicUser(user);
   }
 
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number) {
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    this.assertOwnUser(id, request.user.userId);
     const user = await this.userService.findOne(id);
 
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
-    return user;
+    return this.toPublicUser(user);
   }
 
   @Patch(':id')
 async update(
   @Param('id', ParseIntPipe) id: number,
   @Body() data: UpdateUserDto,
+    @Req() request: AuthenticatedRequest,
 ) {
+    this.assertOwnUser(id, request.user.userId);
   const user = await this.userService.update(id, data);
 
   if (!user) {
     throw new NotFoundException('User not found');
   }
 
-  return user;
+    return this.toPublicUser(user);
 }
 
   @Delete(':id')
-  async remove(@Param('id', ParseIntPipe) id: number) {
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    this.assertOwnUser(id, request.user.userId);
     const deleted = await this.userService.remove(id);
 
     if (!deleted) {
@@ -53,5 +78,15 @@ async update(
     }
 
     return { message: 'User deleted successfully' };
+  }
+
+  private assertOwnUser(id: number, authenticatedUserId: number): void {
+    if (id !== authenticatedUserId) {
+      throw new ForbiddenException('You can only access your own account');
+    }
+  }
+
+  private toPublicUser(user: { id: number; name: string; email: string }) {
+    return { id: user.id, name: user.name, email: user.email };
   }
 }

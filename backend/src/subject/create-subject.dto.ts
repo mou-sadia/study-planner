@@ -5,8 +5,6 @@ import {
   IsOptional,
   IsString,
   MaxLength,
-  IsInt,
-  IsPositive,
 } from 'class-validator';
 export class CreateSubjectDto {
   @IsString()
@@ -26,8 +24,4 @@ export class CreateSubjectDto {
   @IsOptional()
   @IsIn(['low', 'medium', 'high'])
   priority?: string;
-
-  @IsInt()
-  @IsPositive()
-  userId: number;
 }

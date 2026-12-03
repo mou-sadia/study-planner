@@ -9,6 +9,7 @@ import { UserModule } from './user/user.module';
 import { SubjectModule } from './subject/subject.module';
 import { TaskModule } from './task/task.module';
 import { AuthModule } from './auth/auth.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 
 
@@ -33,7 +34,7 @@ import { AuthModule } from './auth/auth.module';
       }),
     }),
 
-    UserModule,SubjectModule, TaskModule, AuthModule,
+    UserModule, SubjectModule, TaskModule, AuthModule, NotificationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

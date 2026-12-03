@@ -18,8 +18,9 @@ export class TaskService {
   ) {}
 
   // Get all tasks
-  async findAll(): Promise<Task[]> {
+  async findAll(userId: number): Promise<Task[]> {
     return this.taskRepository.find({
+      where: { subject: { user: { id: userId } } },
       relations: { subject: true },
     });
   }
@@ -45,9 +46,9 @@ export class TaskService {
 }
 
   // Create a new task
-  async create(data: CreateTaskDto): Promise<Task> {
+  async create(data: CreateTaskDto, userId: number): Promise<Task> {
     const subject = await this.subjectRepository.findOne({
-      where: { id: data.subjectId },
+      where: { id: data.subjectId, user: { id: userId } },
     });
 
     if (!subject) {
@@ -87,7 +88,16 @@ export class TaskService {
     throw new NotFoundException('Task not found');
   }
 
+  const deadlineChanged =
+    data.deadline !== undefined && data.deadline !== task.deadline;
+  const reopened = data.status !== undefined && data.status !== 'completed';
   Object.assign(task, data);
+  if (
+    deadlineChanged ||
+    reopened
+  ) {
+    task.reminderSentAt = null;
+  }
 
   return this.taskRepository.save(task);
 }

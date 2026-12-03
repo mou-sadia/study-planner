@@ -1,6 +1,4 @@
-import { PartialType, OmitType } from '@nestjs/mapped-types';
+import { PartialType } from '@nestjs/mapped-types';
 import { CreateSubjectDto } from './create-subject.dto';
 
-export class UpdateSubjectDto extends PartialType(
-  OmitType(CreateSubjectDto, ['userId'] as const),
-) {}
+export class UpdateSubjectDto extends PartialType(CreateSubjectDto) {}

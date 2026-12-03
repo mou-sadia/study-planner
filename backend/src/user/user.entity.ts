@@ -14,6 +14,7 @@ export class User {
   type: 'varchar',
   length: 255,
   nullable: true,
+  select: false,
 })
 password: string | null;
 

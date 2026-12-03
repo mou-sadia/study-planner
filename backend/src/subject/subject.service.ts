@@ -14,14 +14,6 @@ export class SubjectService {
     @InjectRepository(User)
 private readonly userRepository: Repository<User>,) {}
 
-async findAll(): Promise<Subject[]> {
-  return this.subjectRepository.find({
-    relations: {
-      user: true,
-    },
-  });
-}
-
 async findByUser(userId: number): Promise<Subject[]> {
   return this.subjectRepository.find({
     where: {
@@ -29,14 +21,11 @@ async findByUser(userId: number): Promise<Subject[]> {
         id: userId,
       },
     },
-    relations: {
-      user: true,
-    },
   });
 }
-  async create(data: CreateSubjectDto): Promise<Subject> {
+  async create(data: CreateSubjectDto, userId: number): Promise<Subject> {
   const user = await this.userRepository.findOneBy({
-    id: data.userId,
+    id: userId,
   });
 
   if (!user) {

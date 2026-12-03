@@ -36,6 +36,9 @@ export class Task {
   })
   status: string;
 
+  @Column({ type: 'timestamp', nullable: true })
+  reminderSentAt: Date | null;
+
   @ManyToOne(() => Subject, (subject) => subject.tasks, {
     onDelete: 'CASCADE',
   })
