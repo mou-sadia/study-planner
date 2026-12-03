@@ -81,3 +81,12 @@ npm run build -- --webpack
 ## Next steps
 
 For reminders, enable push notifications in the dashboard. The backend checks due tasks every minute after 9 AM in the configured time zone. Local development uses `Asia/Dhaka` by default.
+
+## Free demo deployment
+
+1. Create a free PostgreSQL project in Neon and copy its pooled connection string into Render as `DATABASE_URL`.
+2. Create a Render Blueprint from this repository. The included `render.yaml` deploys the backend from `backend/` on the Free plan. Add `FRONTEND_URL`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` when Render prompts for them. Copy the VAPID pair from your private local `.env`; never put it in GitHub.
+3. Import the GitHub repository into Vercel, set its root directory to `frontend`, and add `NEXT_PUBLIC_API_URL` using the Render service URL.
+4. Replace Render's `FRONTEND_URL` with the Vercel URL, then redeploy the backend.
+
+This free setup is for demos. Render's free backend sleeps after 15 minutes without traffic, so scheduled reminders may be delayed until it wakes. Use an always-on backend for reminders at a reliable time. Neon Free currently provides 1 GB per project and 100 compute-hours per month; check your usage and keep a database backup.
